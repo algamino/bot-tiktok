@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subir vídeos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 400px;
+    }
+    input[type="file"] {
+      padding: 5px;
+    }
+    button {
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    video {
+      max-width: 100%;
+      margin-top: 15px;
+      border-radius: 5px;
+      display: none;
+    }
+    #message {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sube tu vídeo</h1>
+
+  <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+    <input type="file" name="video" id="videoInput" accept="video/*" required>
+    <button type="submit">Subir vídeo</button>
+  </form>
+
+  <video id="preview" controls></video>
+  <div id="message"></div>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const preview = document.getElementById('preview');
+    const form = document.getElementById('uploadForm');
+    const message = document.getElementById('message');
+
+    // Previsualizar el vídeo antes de subir
+    videoInput.addEventListener('change', () => {
+      const file = videoInput.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    // Mostrar mensaje al subir
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      message.textContent = 'Subiendo... ⏳';
+
+      try {
+        const res = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const text = await res.text();
+        message.textContent = text;
+        form.reset();
+        preview.style.display = 'none';
+      } catch (err) {
+        message.textContent = 'Error al subir el vídeo ❌';
+      }
+    });
+  </script>
+</body>
+</html>
